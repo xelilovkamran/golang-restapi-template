@@ -2,8 +2,6 @@ package config
 
 import (
 	"fmt"
-	"os"
-	"strconv"
 	"strings"
 )
 
@@ -14,10 +12,23 @@ type Config struct {
 
 	// Server configuration
 	Port int `mapstructure:"PORT"`
+
+	// Database configuration
+	DBHost     string `mapstructure:"DB_HOST"`
+	DBPort     string `mapstructure:"DB_PORT"`
+	DBUser     string `mapstructure:"DB_USER"`
+	DBPassword string `mapstructure:"DB_PASSWORD"`
+	DBName     string `mapstructure:"DB_NAME"`
+}
+
+// DSN returns the database connection string.
+func (c *Config) DSN() string {
+	return fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
+		c.DBHost, c.DBPort, c.DBUser, c.DBPassword, c.DBName)
 }
 
 // Validate checks if all required fields are set.
-func (c Config) Validate() error {
+func (c *Config) Validate() error {
 	var missingFields []string
 
 	if c.ServiceName == "" {
@@ -32,25 +43,4 @@ func (c Config) Validate() error {
 	}
 
 	return nil
-}
-
-// ParsePort parses a port string and returns an integer.
-func ParsePort(portStr string) int {
-	portStr = strings.TrimPrefix(portStr, ":")
-	port, err := strconv.Atoi(portStr)
-
-	if err != nil || port < 0 {
-		return 8080
-	}
-
-	return port
-}
-
-// Identify the environment based on the GO_ENV variable
-func Identify() string {
-	env := os.Getenv("GO_ENV")
-	if env == "" {
-		env = "local"
-	}
-	return env
 }

@@ -23,7 +23,6 @@ func StartServer(lc fx.Lifecycle, cfg *config.Config, logger *zap.Logger, srv *h
 			go func() {
 				if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 					logger.Fatal("failed to start server", zap.Error(err))
-					panic(err)
 				}
 			}()
 			return nil
